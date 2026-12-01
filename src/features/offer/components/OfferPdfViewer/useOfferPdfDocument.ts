@@ -42,10 +42,10 @@ export const useOfferPdfDocument = (
       try {
         const pdfjs = await loadPdfjs();
         if (cancelled) return;
-        task = pdfjs.getDocument({ url, isEvalSupported: false });
+        task = pdfjs.getDocument({ url });
         loaded = await task.promise;
         if (cancelled) {
-          await loaded.destroy();
+          await loaded.loadingTask.destroy();
           return;
         }
         setDoc(loaded);
@@ -61,10 +61,10 @@ export const useOfferPdfDocument = (
 
     return () => {
       cancelled = true;
-      // Destroying the doc also tears down its loading task; if it never
-      // resolved, destroy the task directly. Both reject in-flight work quietly.
+      // Destroying the loading task also tears down the document; both reject
+      // in-flight work quietly.
       if (loaded) {
-        void loaded.destroy();
+        void loaded.loadingTask.destroy();
       } else {
         void task?.destroy();
       }

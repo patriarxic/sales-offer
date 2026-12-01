@@ -154,11 +154,10 @@ export const getOfferPdfPageCount = async (
   const data = await getFilledPdf(input.relativePath, input.fields, input.hash);
   const doc = await pdfjs.getDocument({
     data: new Uint8Array(data),
-    isEvalSupported: false,
     disableFontFace: true,
   }).promise;
   const numPages = doc.numPages;
-  await doc.destroy();
+  await doc.loadingTask.destroy();
   return numPages;
 };
 
@@ -178,7 +177,6 @@ export const renderOfferPdfPage = async (
 
   const doc = await pdfjs.getDocument({
     data: new Uint8Array(data),
-    isEvalSupported: false,
     disableFontFace: true,
     standardFontDataUrl: getStandardFontDataUrl(),
   }).promise;
@@ -211,7 +209,7 @@ export const renderOfferPdfPage = async (
     renderedPageCache.set(cacheKey, buffer);
     return { buffer, contentType: "image/webp" };
   } finally {
-    await doc.destroy();
+    await doc.loadingTask.destroy();
   }
 };
 
